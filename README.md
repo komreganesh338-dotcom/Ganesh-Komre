@@ -1,2 +1,0 @@
-# Ganesh-Komre
-index.html
