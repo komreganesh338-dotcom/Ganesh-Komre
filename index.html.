@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RETHRIFT | Online Thrift Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333}
+.logo{font-size:28px;font-weight:900;letter-spacing:-2px}
+.logo span{color:#d7ff3f}
+nav a{color:white;text-decoration:none;margin:0 10px;font-size:13px}
+button{cursor:pointer}
+.hero{padding:75px 7%;min-height:440px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.hero h1{font-size:clamp(50px,8vw,90px);line-height:.9;margin:15px 0;letter-spacing:-5px}
+.green{color:#d7ff3f}
+.hero p{color:#aaa;line-height:1.7;max-width:450px}
+.hero-art{background:#d7ff3f;color:#111;width:300px;height:300px;display:grid;place-items:center;font-size:150px;font-weight:1000;transform:rotate(5deg)}
+.btn{background:#d7ff3f;color:#111;padding:13px 20px;border:0;font-weight:bold;text-decoration:none;display:inline-block;margin-top:15px}
+.section{padding:55px 7%}
+.section h2{font-size:35px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:25px}
+.filters button{background:#222;color:white;border:1px solid #555;padding:10px 15px}
+.filters button.active{background:#d7ff3f;color:#111}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.product{background:#181818;border:1px solid #333}
+.photo{height:210px;background:linear-gradient(135deg,#333,#111);display:grid;place-items:center;color:#d7ff3f;font-size:55px;font-weight:900}
+.info{padding:15px}
+.info h3{font-size:16px}
+.info p{font-size:12px;color:#aaa}
+.price{font-size:20px;font-weight:bold}
+.add{background:#d7ff3f;border:0;padding:9px 12px;font-weight:bold}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.about{background:#151515;padding:35px;border:1px solid #333;line-height:1.8;color:#bbb}
+footer{text-align:center;padding:30px;border-top:1px solid #333;color:#aaa}
+.cart{background:#d7ff3f;color:#111;border:0;padding:10px;font-weight:bold}
+#cartBox{display:none;background:#181818;padding:20px;margin:15px 7%;border:1px solid #555}
+input,textarea{width:100%;padding:12px;margin:7px 0;background:#222;color:white;border:1px solid #555}
+@media(max-width:750px){
+.hero{flex-direction:column;align-items:flex-start}
+.hero-art{width:220px;height:220px;font-size:110px;align-self:center}
+.products{grid-template-columns:repeat(2,1fr)}
+nav{display:none}
+.photo{height:160px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">RE<span>THRIFT.</span></div>
+<nav>
+<a href="#home">HOME</a>
+<a href="#shop">SHOP</a>
+<a href="#about">ABOUT</a>
+<a href="#contact">CONTACT</a>
+</nav>
+<button class="cart" onclick="showCart()">BAG (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero" id="home">
+<div>
+<p class="green">PRE-LOVED. RE-LOVED. REDEFINED.</p>
+<h1>GOOD STYLE.<br><span class="green">SECOND</span><br>ROUND.</h1>
+<p>Discover unique thrift fashion at affordable prices. Give pre-loved clothes a new story with RETHRIFT.</p>
+<a href="#shop" class="btn">SHOP NOW ↗</a>
+</div>
+<div class="hero-art">R</div>
+</section>
+
+<section class="section" id="shop">
+<p class="green">OUR COLLECTION</p>
+<h2>SHOP THE DROP<span class="green">.</span></h2>
+<div class="filters">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Tees',this)">Tees</button>
+<button onclick="filter('Shirts',this)">Shirts</button>
+<button onclick="filter('Bottoms',this)">Bottoms</button>
+<button onclick="filter('Hoodies',this)">Hoodies</button>
+</div>
+<div class="products" id="products"></div>
+</section>
+
+<div id="cartBox">
+<h2>YOUR BAG</h2>
+<div id="cartItems"></div>
+<h3>Total: ₹<span id="total">0</span></h3>
+<h3>Delivery Details</h3>
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Phone Number">
+<textarea id="address" placeholder="Delivery Address"></textarea>
+<button class="btn" onclick="order()">ORDER VIA WHATSAPP</button>
+<button class="btn" onclick="pay()">PAY WITH UPI</button>
+</div>
+
+<section class="section" id="about">
+<p class="green">OUR STORY</p>
+<h2>FASHION WITH A SECOND LIFE.</h2>
+<div class="about">
+RETHRIFT is all about affordable fashion, unique styles and sustainable choices.
+Every thrift piece has a story. Find your favourite fit and give it another round.
+<br><br>
+<b class="green">PRE-LOVED. RE-LOVED.</b>
+</div>
+</section>
+
+<section class="section" id="contact">
+<p class="green">CONNECT WITH US</p>
+<h2>STAY IN THE LOOP.</h2>
+<a class="btn" href="https://instagram.com/rethrift" target="_blank">FOLLOW ON INSTAGRAM ↗</a>
+</section>
+
+<footer>
+<h2>RE<span class="green">THRIFT.</span></h2>
+<p>© 2026 RETHRIFT. All Rights Reserved.</p>
+<p>Pre-loved. Re-loved. Redefined.</p>
+</footer>
+
+<script>
+const WHATSAPP="919010304657";
+const UPI="9010304657@ybl";
+
+const products=[
+{id:1,name:"Vintage Graphic Tee",category:"Tees",price:299,size:"M",symbol:"TEE"},
+{id:2,name:"Oversized Street Tee",category:"Tees",price:349,size:"L",symbol:"OVR"},
+{id:3,name:"Retro Check Shirt",category:"Shirts",price:399,size:"L",symbol:"CHK"},
+{id:4,name:"Classic Denim",category:"Bottoms",price:499,size:"32",symbol:"DEN"},
+{id:5,name:"Baggy Cargo Pants",category:"Bottoms",price:549,size:"30",symbol:"CRG"},
+{id:6,name:"Zip-Up Hoodie",category:"Hoodies",price:599,size:"M",symbol:"ZIP"},
+{id:7,name:"Vintage Sweatshirt",category:"Hoodies",price:499,size:"L",symbol:"SWT"},
+{id:8,name:"Striped Casual Shirt",category:"Shirts",price:349,size:"M",symbol:"STR"}
+];
+
+let cart={};
+let category="All";
+
+function displayProducts(){
+document.getElementById("products").innerHTML=
+products.filter(p=>category==="All"||p.category===category).map(p=>`
+<div class="product">
+<div class="photo">${p.symbol}</div>
+<div class="info">
+<h3>${p.name}</h3>
+<p>Size: ${p.size} | Pre-loved</p>
+<div class="row">
+<span class="price">₹${p.price}</span>
+<button class="add" onclick="add(${p.id})">ADD +</button>
+</div>
+</div>
+</div>`).join("");
+}
+
+function filter(c,b){
+category=c;
+document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+displayProducts();
+}
+
+function add(id){
+cart[id]=(cart[id]||0)+1;
+updateCart();
+}
+
+function updateCart(){
+let count=Object.values(cart).reduce((a,b)=>a+b,0);
+document.getElementById("count").innerText=count;
+let total=0;
+let html="";
+products.forEach(p=>{
+if(cart[p.id]){
+let subtotal=p.price*cart[p.id];
+total+=subtotal;
+html+=`<p>${p.name} × ${cart[p.id]} — ₹${subtotal}
+<button onclick="change(${p.id},-1)">−</button>
+<button onclick="change(${p.id},1)">+</button></p>`;
+}
+});
+document.getElementById("cartItems").innerHTML=html||"Your bag is empty.";
+document.getElementById("total").innerText=total;
+}
+
+function change(id,n){
+cart[id]=(cart[id]||0)+n;
+if(cart[id]<=0)delete cart[id];
+updateCart();
+}
+
+function showCart(){
+let box=document.getElementById("cartBox");
+box.style.display=box.style.display==="block"?"none":"block";
+box.scrollIntoView({behavior:"smooth"});
+}
+
+function order(){
+let name=document.getElementById("name").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let address=document.getElementById("address").value.trim();
+if(!Object.keys(cart).length){alert("Your bag is empty");return;}
+if(!name||!phone||!address){alert("Please fill all delivery details");return;}
+let list=products.filter(p=>cart[p.id]).map(p=>p.name+" x "+cart[p.id]+" = ₹"+p.price*cart[p.id]).join("\n");
+let total=products.reduce((s,p)=>s+(cart[p.id]||0)*p.price,0);
+let msg="Hello RETHRIFT! I want to order:\n"+list+"\nTotal: ₹"+total+"\nName: "+name+"\nPhone: "+phone+"\nAddress: "+address;
+window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+function pay(){
+let total=products.reduce((s,p)=>s+(cart[p.id]||0)*p.price,0);
+if(!total){alert("Your bag is empty");return;}
+location.href="upi://pay?pa="+encodeURIComponent(UPI)+"&pn=RETHRIFT&am="+total+"&cu=INR";
+}
+
+displayProducts();
+updateCart();
+</script>
+</body>
+</html>
