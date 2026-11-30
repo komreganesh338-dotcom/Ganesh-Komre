@@ -369,4 +369,87 @@ async function saveProduct(){
     return;
   }
   if(!id&&!file){
-    $('
+    
+adminStatus').textContent='Please select a product image.';
+    return;
+  }
+
+  $('adminStatus').textContent='Saving product...';
+
+  try {
+    let imageUrl=editingImageUrl;
+
+    if(file){
+      imageUrl=await uploadImage(file);
+    }
+
+    const payload={
+      name,
+      price,
+      category,
+      size:sizes.join(', '),
+      image_url:imageUrl
+    };
+
+    let result;
+
+    if(id){
+      result=await db.from(TABLE_NAME)
+        .update(payload)
+        .eq('Id',id);
+    }else{
+      payload.Id=crypto.randomUUID();
+      result=await db.from(TABLE_NAME).insert(payload);
+    }
+
+    if(result.error) throw result.error;
+
+    $('adminStatus').textContent='Product saved successfully!';
+    clearProductForm();
+    await loadProducts();
+
+  }catch(error){
+    console.error(error);
+    $('adminStatus').textContent='Error: '+error.message;
+  }
+}
+
+async function deleteProduct(id){
+  if(!confirm('Are you sure you want to delete this product?'))return;
+
+  $('adminStatus').textContent='Deleting product...';
+
+  const {error}=await db.from(TABLE_NAME)
+    .delete()
+    .eq('Id',id);
+
+  if(error){
+    $('adminStatus').textContent='Delete failed: '+error.message;
+    return;
+  }
+
+  $('adminStatus').textContent='Product deleted!';
+  await loadProducts();
+}
+
+async function checkAdminSession(){
+  const {data}=await db.auth.getSession();
+
+  if(data.session){
+    if(await isAdmin(data.session.user)){
+      await showDashboard(data.session.user);
+    }else{
+      await db.auth.signOut();
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded',async()=>{
+  updateCart();
+  await loadProducts();
+  await checkAdminSession();
+});
+</script>
+</body>
+</html>
+
